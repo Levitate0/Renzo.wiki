@@ -1,0 +1,178 @@
+# Features
+
+A user guide to the Renzo web UI. Renzo Hub (Android, Android TV, Windows)
+offers the same server features in a native app; this page describes the
+browser UI.
+
+## Signing in
+
+- **First run:** the owner account is created on a setup screen (see
+  [Installation](Installation#first-run)).
+- **Login** has a "Remember me" option (on by default). Unchecked, the session
+  ends when the browser closes.
+- **Forgot password:** enter your username. If your account has an email address
+  and the server has SMTP configured, you receive a reset link valid for 30
+  minutes. Resetting signs out every existing session.
+- **Invites:** an invite link (`/invite/<token>`) opens a form to choose a
+  username (unless the inviter set one) and password.
+
+## Discover
+
+The home page shows three rows: **Trending**, **Recommended** and **New & this
+season**, plus a spotlight banner. Each row can be opened as a full grid. The
+search box in the top bar searches AniList and can be narrowed to series or
+movies.
+
+If AniList is unavailable, the rows are filled from MyAnimeList instead.
+Elsewhere, a rate-limited AniList shows up as "AniList is rate-limiting this
+server - try again in about N s" rather than as a server error.
+
+### 18+ filter
+
+A toggle shows or hides adult titles (AniList's adult flag, and the Hentai and
+Ecchi genres) in card grids and the Updates/History feeds. The choice is stored
+in the browser.
+
+## Title page
+
+Opening a title shows its art, description, airing status, genres and the
+episode grid with thumbnails, episode titles and air dates.
+
+From here you can:
+
+- **Play / Continue E<n>** - starts the next unwatched episode.
+- **Watchlist**, **Favourite**, **Add to library** - list and library
+  membership. These apply to every season of the series at once.
+- **Mark watched / Mark unwatched** per episode, and **Mark season watched**.
+- **Download** an episode, **Download now** (jump the queue), or download the
+  whole season (every aired episode you do not have yet).
+- **Auto** - auto-download this series. Turning it on also queues the full aired
+  back catalogue of every season.
+- **Library folder** - which of your folders the series lives in. Changing it
+  moves the files on disk. You can create a new folder from the picker.
+- **Preferred release group** - pin a release group (for example a specific
+  subtitle group) for every episode and season of this title, or leave it on
+  automatic.
+- **Tracking** - status, progress and score on your connected trackers
+  (AniList, MyAnimeList, Kitsu).
+- **Seasons** - a row of every season and extra (movie, OVA, special) in the
+  franchise, with season numbers. See
+  [Architecture](Architecture#season-chains-and-franchise-grouping).
+
+Download buttons are hidden for accounts whose downloads were denied by staff.
+
+## Player
+
+- Plays your local copy if you have one, otherwise another household member's
+  downloaded copy, otherwise a debrid stream. If a download finishes while you
+  are streaming, the next play uses the local file.
+- **Subtitles:** tracks extracted from the downloaded release (usually English)
+  first, then Jimaku tracks (usually Japanese). Your preferred caption language
+  is selected automatically (Account > Defaults).
+- **Playback speed** menu.
+- **Resume:** your position is saved to the server, so an episode resumes where
+  you left it on any device. The episode list shows partly watched episodes.
+- **Autoplay** (on by default): an 8-second "Up next" countdown at the end of an
+  episode. **Skip countdown** starts the next episode immediately. At the end of
+  a season, "Up next" can point at the next season or a movie that continues the
+  story.
+- Finishing an episode marks it watched, updates your trackers and adds it to
+  History.
+- Keyboard: `Space` or `k` play/pause, `f` fullscreen, `Left` / `Right` seek
+  5 seconds. On-screen buttons skip 10 seconds.
+
+## Library
+
+Your library shows **one card per series**, using the latest season's cover,
+with a season count and the next episode to watch. Filter by:
+
+- **Folders** - your own named collections. Each is a real directory in your
+  part of the library. Deleting a folder moves its titles back to the default
+  folder ("Library").
+- **Lists** - Watchlist, Favourites, and any custom list.
+
+Removing a title removes the whole series from your library and from your
+lists and auto-download set. Downloaded files are not deleted.
+
+## Updates
+
+New things for titles in your library, one card per series: the next aired
+episode you have not watched, unwatched movies, and new seasons that are not in
+your library yet (including announced ones). The nav tab shows a count.
+
+## History
+
+Titles you watched recently, newest first, with the last episode and when.
+
+## Downloads
+
+Your download jobs with progress, filterable by All / Downloading / Queued /
+Completed / Failed. Queued jobs can be moved to the front ("Download now"),
+failed ones retried. Staff see everyone's jobs.
+
+The top of the page shows the auto-downloader: whether it is on, its interval,
+how many titles it tracks, when it last ran and how much it queued. Self-check
+warnings appear here when auto-download cannot do its job (no debrid key,
+downloads denied, scheduler off, titles stalled). The owner also gets a
+**Run now** button.
+
+## Offline viewing in the browser
+
+On phones and desktops (not TV), episodes can be saved for offline viewing in
+the browser itself, using a service worker and the browser's Cache Storage.
+Saved episodes, with their subtitles, play without a network connection. Watch
+marks made offline are sent when the connection returns, and Renzo asks
+before clearing offline copies after you reconnect. This is separate from server
+downloads: an episode can only be saved offline once a copy of it exists on the
+server (your own download, or a household member's).
+
+## Account and settings
+
+Open the account menu (your avatar, top right):
+
+- **Account** - email, password, avatar (upload or Gravatar).
+- **Credentials** - Real-Debrid and/or AllDebrid key, preferred provider, Jimaku
+  key, AniList / MyAnimeList connection, Kitsu token. A debrid key is required
+  to stream or download anything not already on the server; Renzo prompts for
+  one when you try.
+- **Defaults** - tracking status, auto-download and folder applied when a title
+  first enters your library; auto-update tracking status; preferred caption
+  language.
+- **API key** - personal key and plugin repository URL for the Renzo Jellyfin
+  plugin.
+- **Devices** - every signed-in browser and paired TV, with revoke.
+- **Appearance** - theme preset and custom colours.
+- **Users** (owner and managers) - add users, create and revoke invite links,
+  change roles (owner only), deny or allow a user's downloads (they can still
+  stream), delete users.
+- **Settings** (owner) - SMTP for invite and password-reset emails, with a test
+  send.
+
+Per-setting details are on [Configuration](Configuration#per-user-settings).
+
+## Pairing a TV
+
+A TV app (Renzo Hub on Android TV) shows a code and an address ending in
+`/tv`. Open that page on a phone or computer where you are signed in, type the
+code, check the device name, the address it was requested from and the account
+it will be signed into, then **Approve** or **Deny**. The TV is then signed in
+as you, for `TV_SESSION_TTL_DAYS` (365 by default), and appears under
+**Devices** where you can revoke it.
+
+## Tracker sync
+
+With a tracker connected:
+
+- **Import** brings in your AniList Watching / Rewatching / Planning entries
+  (Planning goes on your watchlist) and your MyAnimeList Watching list.
+- Watching an episode updates progress on AniList and MyAnimeList.
+- Finishing a finished series sets it to Completed (can be turned off).
+- With the auto-downloader enabled on the server, your AniList Watching list is
+  auto-downloaded to your own debrid account.
+
+## Household sharing
+
+Downloads are private per account, but when another account on the same server
+has already downloaded an episode, you stream their copy instead of resolving it
+through your debrid account. You never see their library, only the episode you
+asked for.
