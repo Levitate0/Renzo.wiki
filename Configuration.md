@@ -31,7 +31,7 @@ parse.
 | `DATA_DIR` | `./data` | Database (`db.json`) and caches (seek-bar preview frames under `previews/`). The image sets `/data`. |
 | `LIBRARY_DIR` | `./library` | Downloaded media. Each user gets `u/<userId>/` inside it. The image sets `/library`. |
 | `LEGACY_UI` | unset | `1`/`true`/`yes`/`on` serves the old plain-JS UI from `public/` instead of the Next.js UI. Emergency fallback only. The legacy UI is also served automatically when `frontend/out/index.html` does not exist (for example a source checkout where the frontend was never built). |
-| `DEBUG` | unset | Enables debug-level log lines. Any non-empty value turns it on, including the string `false`. |
+| `DEBUG` | off | Enables debug-level log lines. `true`, `1`, `yes` or `on` turn it on; anything else (including `false` and empty) leaves it off. |
 
 ### Accounts and sessions
 
@@ -83,23 +83,20 @@ server-wide fallbacks:
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `ANILIST_TOKEN` | empty | AniList access token used for **every** user who has not connected their own. It is also copied onto the first (owner) account at creation. |
+| `ANILIST_TOKEN` | empty | AniList access token for the **instance owner** (the earliest account with the owner role), used when the owner hasn't connected their own. Other users never use it. It is also copied onto the owner account at creation. |
 | `MAL_TOKEN` | empty | Same, for MyAnimeList. |
 | `KITSU_TOKEN` | empty | Same, for Kitsu (not copied onto the owner). |
 | `AUTHSITE_URL` | maintainer-specific | Base URL of an external tracker token service used server-to-server. |
 | `AUTHSITE_PUBLIC_URL` | maintainer-specific | The same service's public base URL, used by the browser for the "Connect" popup. |
 | `AUTHSITE_SERVICE_KEY` | empty | Key for that service. **Empty disables the integration**: the "Connect AniList / MyAnimeList" buttons are hidden behind an "Auth site not configured" message and users paste tokens instead. |
 
-Token resolution for each tracker, per user, highest priority first: the user's
-own token; then the matching environment variable; then the external token
-service (when `AUTHSITE_SERVICE_KEY` is set). The `AUTHSITE_*` defaults point at
+Token resolution for each tracker, highest priority first: the user's own
+token; then, **for the instance owner only**, the matching environment variable
+and then the external token service (when `AUTHSITE_SERVICE_KEY` is set). Those
+two are one tracker account each, so other users don't scrobble until they
+connect their own tracker. The `AUTHSITE_*` defaults point at
 the maintainer's own deployment. If you do not run a compatible token service,
 leave `AUTHSITE_SERVICE_KEY` empty.
-
-### Read but currently unused
-
-`TMDB_API_KEY` and `OPENSUBTITLES_API_KEY` appear in `.env.example` and are read
-into the config, but no code path uses them yet. Setting them has no effect.
 
 ## Server settings in the web UI
 
