@@ -55,7 +55,8 @@ query strings, for example `/title/?id=<anilistId>` and
    stops other sites from riding a session. Non-browser clients do not send the
    header and are unaffected.
 3. JSON body limit of 64 KB (512 KB for the avatar upload). Malformed or
-   oversized bodies get a JSON 400.
+   oversized bodies get a JSON 400. Compressed bodies are never inflated; they
+   get 415.
 4. Authentication (see [Security model](#security-model)).
 5. Any unmatched `/api` path answers a JSON 404, never the HTML shell.
 
@@ -184,10 +185,13 @@ title are serialized so they do not add duplicate torrents.
 1. **The user's own downloaded file**, if it still exists on disk. URL:
    `/files/<path>`.
 2. **Another account's downloaded copy** of the same episode on this server
-   (household sharing). URL: `/sharedfiles/<ownerId>/<path>`. Only paths
-   recorded on the owner's downloaded episodes are served; it is not a
-   browsable directory. This also lets accounts without a debrid key play
-   anything the household has already downloaded.
+   (household sharing). URL: `/sharedfiles/ep/<titleId>/<ep>/<name>`. The URL
+   names only the episode; the server looks the copy up again on each request,
+   so no account id or folder name reaches the client. Only files recorded on
+   that account's downloaded episodes are served; it is not a browsable
+   directory. The old `/sharedfiles/<ownerId>/<path>` form is still answered for
+   offline copies saved before 1.5.2. This also lets accounts without a debrid
+   key play anything the household has already downloaded.
 3. **A debrid link**, prepared as above. The URL is the debrid service's direct
    HTTPS link, so the browser streams from the debrid host, not through Renzo.
 
@@ -199,7 +203,10 @@ as soon as the episode exists locally.
 
 `/files` and `/sharedfiles` support HTTP range requests and are sent with
 `Cache-Control: private, no-store`, because the same `/files/...` path means a
-different file for each user. A missing file is a JSON 404.
+different file for each user. A missing file is a JSON 404. Only video,
+subtitles and artwork are served inline; anything else goes out as an
+`application/octet-stream` attachment, so a stray HTML file can never run on
+Renzo's origin.
 
 Related player features:
 
@@ -212,14 +219,18 @@ Related player features:
   (or a movie) is watched, sets the tracker status to `completed`.
 - **Seek-bar preview frames** (`GET /api/titles/:id/preview/:ep?at=<s>`): a
   320 px JPEG per 10-second bucket, extracted with ffmpeg from a local file and
-  cached under `DATA_DIR/previews/`. Debrid-only episodes return 404.
+  cached under `DATA_DIR/previews/`. Debrid-only episodes return 404. At most 2
+  ffmpeg run at once and 16 wait, at most 4 per user, and each is killed after
+  20 seconds. When full, the route answers 503 and the player keeps the static
+  thumbnail.
 - **Batch resolve** (`POST /api/titles/:id/play`): resolves up to 24 episodes,
   three at a time, answering within 55 seconds. Episodes that did not finish are
   reported as retriable and keep resolving into the stream cache.
 - **Download tokens**: `GET /api/titles/:id/offline/:ep` returns the local file
   and subtitle URLs with a `dtoken` query parameter: an HMAC-signed token valid
   for 2 hours and bound to that exact path, so a native downloader can fetch the
-  file without the session cookie.
+  file without the session cookie. Accounts whose downloads are denied get 403
+  here.
 
 ## Background downloads
 
@@ -242,6 +253,8 @@ extracted, and Jellyfin is asked to rescan (if configured).
 Limits and recovery:
 
 - at most 100 active jobs per user;
+- only video files are ever saved from a torrent. Other files in it (`.html`,
+  `.exe` and so on) are skipped;
 - "Download now" moves a queued job to the front;
 - at startup, interrupted jobs are re-queued, episodes stuck in an active state
   with no job are reset, finished job rows older than a week are pruned, and
@@ -410,19 +423,39 @@ a 6-second budget.
 
 - **Passwords:** scrypt with a per-user random salt, constant-time comparison.
   Login for an unknown username still runs a dummy hash so timing does not
-  reveal which usernames exist.
+  reveal which usernames exist. At most 2 hashes run at once with 32 waiting,
+  plus a separate priority lane for networks the account already signs in from.
+  When the queue is full, sign-in answers 503 `Server is busy` instead of
+  hanging.
 - **Sessions:** an opaque random token in the `fsa_session` cookie (`HttpOnly`,
   `SameSite=Lax`, `Secure` on HTTPS requests). The token rotates every 24 hours;
   the previous token keeps working for 24 hours and is answered with the current
   one, so a client that missed a rotation is not signed out. Logout, password
   change and password reset revoke sessions immediately. "Remember me"
-  unchecked gives a browser-session cookie.
-- **Rate limits:** 5 failed logins within 15 minutes from one client address
-  lock that address out for 15 minutes; at most 3 password-reset requests per
-  address per 15 minutes. The client address is resolved through `TRUST_PROXY`.
-- **Password reset** asks for the username and always answers the same way. A
-  link (valid 30 minutes) is sent only if the account exists, has an email and
-  SMTP is configured.
+  unchecked gives a browser-session cookie. Use slides a session forward, but
+  it ends twice its lifetime after sign-in (at least 180 days: 180 for a
+  browser and 730 for a TV with the defaults).
+- **Rate limits:** wrong passwords are counted before the password is checked,
+  so parallel guesses can't skip the limit. 5 failures within 15 minutes from
+  one address (IPv6: one /64), or for one name from one address, lock that
+  address out for 15 minutes; 50 from one IPv6 /48 lock the /48. Across all
+  networks, an account with 10 failures in an hour is slowed down, each try
+  waiting twice as long as the last up to 5 minutes, except from networks where
+  it has signed in with its password. Those networks are kept as keyed hashes,
+  not addresses. The client address is resolved through `TRUST_PROXY`. Full
+  table: [API Reference → Sign-in limits](API-Reference#sign-in-limits).
+- **Password reset** asks for the username and always answers the same way,
+  after the same short delay. A link (valid 30 minutes) is sent only if the
+  account exists, has an email and SMTP is configured, and at most once per
+  account every 10 minutes. Requests are limited per address (3 per 15
+  minutes), per IPv6 /48 (10) and server-wide (60).
+- **Account changes:** changing the email or password needs the current
+  password, with 5 wrong tries per account per 15 minutes. Either change
+  cancels a pending reset link.
+- **Invites** are claimed before the password is hashed, so one link makes one
+  account. A manager only sees and revokes their own invites.
+- **`AUTH_DISABLED`** answers only local or LAN requests that name a local host,
+  which blocks DNS rebinding and anything coming through a tunnel.
 - **TV pairing** follows the OAuth device-authorisation shape: the TV gets a
   public 8-character code and a secret device code, a signed-in user approves
   the code at `/tv`, and the TV collects a session by polling. Codes expire after
@@ -433,4 +466,11 @@ a 6-second budget.
   household sharing serves only exact recorded paths; jobs, lists, progress and
   credentials are per user.
 - **API keys** (`rk_...`) authenticate only the Jellyfin plugin API, as the
-  key's owner.
+  key's owner. The key is read from the `X-Renzo-Key` header first, and the
+  server never puts it into a URL. Playback uses a link from
+  `/jellyfin/api/streamurl`, signed and bound to one episode for 6 hours. The
+  legacy `RENZO_PLUGIN_KEY` only reaches the plugin's read-only routes.
+- **Per-user limits:** 100 folders, 50 lists, 2000 resume points and 20,000
+  episode records; episode numbers must be in range. Invited users each have
+  their own AniList allowance, and share a guest allowance on top, so they
+  can't use up the owner's. The search cache keeps at most 500 entries.

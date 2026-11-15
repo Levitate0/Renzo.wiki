@@ -9,6 +9,7 @@
 - [Development](Development)
 - [Releasing](Releasing)
 - [Troubleshooting](Troubleshooting)
+- [Security](Security)
 
 **Links**
 

@@ -12,9 +12,19 @@ browser UI.
   ends when the browser closes.
 - **Forgot password:** enter your username. If your account has an email address
   and the server has SMTP configured, you receive a reset link valid for 30
-  minutes. Resetting signs out every existing session.
+  minutes. At most one email is sent per account every 10 minutes. Resetting
+  signs out every existing session. Changing your email or password cancels a
+  link that is still pending.
 - **Invites:** an invite link (`/invite/<token>`) opens a form to choose a
-  username (unless the inviter set one) and password.
+  username (unless the inviter set one) and password. One link creates exactly
+  one account.
+- **Wrong passwords:** five from one address lock that address out for 15
+  minutes. Someone guessing from many networks is slowed down instead, and the
+  networks you have signed in from with your password are not affected. If the
+  server is very busy checking passwords, sign-in answers "Server is busy" and
+  you can try again a moment later.
+- **Staying signed in:** a session stays alive while you use it, but ends 180
+  days after you signed in (730 days for a TV), and you sign in again.
 
 ## Discover
 
@@ -124,13 +134,15 @@ Saved episodes, with their subtitles, play without a network connection. Watch
 marks made offline are sent when the connection returns, and Renzo asks
 before clearing offline copies after you reconnect. This is separate from server
 downloads: an episode can only be saved offline once a copy of it exists on the
-server (your own download, or a household member's).
+server (your own download, or a household member's). Accounts whose downloads
+are turned off can't save episodes offline.
 
 ## Account and settings
 
 Open the account menu (your avatar, top right):
 
-- **Account** - email, password, avatar (upload or Gravatar).
+- **Account** - email, password, avatar (upload or Gravatar). Changing your
+  email asks for your current password.
 - **Credentials** - Real-Debrid and/or AllDebrid key, preferred provider, Jimaku
   key, AniList / MyAnimeList connection, Kitsu token. A debrid key is required
   to stream or download anything not already on the server; Renzo prompts for
@@ -139,12 +151,14 @@ Open the account menu (your avatar, top right):
   first enters your library; auto-update tracking status; preferred caption
   language.
 - **API key** - personal key and plugin repository URL for the Renzo Jellyfin
-  plugin.
+  plugin. Use plugin 1.0.4 or later, which sends the key in a header and never
+  puts it in a URL.
 - **Devices** - every signed-in browser and paired TV, with revoke.
 - **Appearance** - theme preset and custom colours.
 - **Users** (owner and managers) - add users, create and revoke invite links,
   change roles (owner only), deny or allow a user's downloads (they can still
-  stream), delete users.
+  stream, but can't save episodes offline), delete users. Managers only see and
+  revoke the invites they made.
 - **Settings** (owner) - SMTP for invite and password-reset emails, with a test
   send.
 
@@ -175,4 +189,5 @@ With a tracker connected:
 Downloads are private per account, but when another account on the same server
 has already downloaded an episode, you stream their copy instead of resolving it
 through your debrid account. You never see their library, only the episode you
-asked for.
+asked for. The link names only the title and episode, never the other account
+or its folders.

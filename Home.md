@@ -36,6 +36,7 @@ retired; use the web UI or Renzo Hub.
 - [Development](Development) - build from source, run locally, build the image
 - [Releasing](Releasing) - tag a version, CI publishes the multi-arch image, write the release page
 - [Troubleshooting](Troubleshooting) - real failure modes and what to check first
+- [Security](Security) - sign-in limits, sessions, the Jellyfin plugin key, sharing and resource limits
 
 ## Quick facts
 

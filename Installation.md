@@ -20,7 +20,7 @@ previews). To build it yourself, see [Development](Development).
 ```yaml
 services:
   renzo:
-    image: ghcr.io/levitate0/renzo:1.5.0   # pin a version; :latest moves on every release
+    image: ghcr.io/levitate0/renzo:1.5.2   # pin a version; :latest moves on every release
     container_name: renzo
     restart: unless-stopped
     ports:
@@ -70,7 +70,7 @@ Build provenance is attested, so a digest can be traced back to the workflow
 that built it:
 
 ```bash
-gh attestation verify oci://ghcr.io/levitate0/renzo:1.5.0 --repo Levitate0/Renzo
+gh attestation verify oci://ghcr.io/levitate0/renzo:1.5.2 --repo Levitate0/Renzo
 ```
 
 ### Health check
@@ -86,6 +86,25 @@ are root-owned on existing installs, and switching to an unprivileged user
 would make the first write after an upgrade fail with `EACCES`. If you want to
 run it unprivileged yourself, `chown` both directories to the UID you choose
 and set `user:` in Compose.
+
+### Limiting the container
+
+Renzo has its own limits on expensive work (see [Security](Security)), but a
+container limit is a good backstop. Suggested settings for the `renzo` service:
+
+```yaml
+    mem_limit: 2g            # example; size it to your use
+    pids_limit: 256          # example
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp
+```
+
+With `read_only`, Renzo can still write to `/data`, `/library` and `/tmp`.
+Check the log after the first start with these settings.
 
 ## First run
 
@@ -143,6 +162,25 @@ Renzo can work with Jellyfin in two independent ways:
   personal API key and the plugin repository URL under **Account > API key**.
   The plugin talks to the `/jellyfin/api/*` routes described on
   [API Reference](API-Reference#jellyfin-plugin-api).
+
+### Moving the plugin to a per-user key (Renzo 1.5.2)
+
+Older plugins put the key into stream URLs, which Jellyfin stores in its
+database. Plugin 1.0.4 sends the key in the `X-Renzo-Key` header and plays
+through short-lived signed links instead. To switch:
+
+1. Update the plugin to **1.0.4** from Jellyfin's plugin catalogue, using the
+   repository URL shown under **Account > API key**.
+2. In the plugin settings, enter your per-user `rk_...` key from **Account >
+   API key**, not the shared `RENZO_PLUGIN_KEY`.
+3. Remove `RENZO_PLUGIN_KEY` from the container's environment and recreate it.
+   While it is set, it only works on the plugin's read-only routes, and the log
+   warns `legacy RENZO_PLUGIN_KEY in use`.
+4. **Rotate** your per-user key under **Account > API key**, then enter the new
+   key in the plugin. Any key that was ever in a URL may be stored in
+   Jellyfin's database or in logs.
+
+Plugin 1.0.3 keeps working with `?key=` until you update it.
 
 ## Upgrading
 

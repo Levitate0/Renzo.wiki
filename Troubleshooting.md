@@ -118,6 +118,30 @@ bucket. Your reverse proxy is connecting from an address that is not in
 the proxy connects from (with Docker bridge networking that is often the bridge
 gateway, not `127.0.0.1`). See [Installation](Installation#behind-a-reverse-proxy).
 
+**"Server is busy — try again in a moment" (HTTP 503) at sign-in.**
+Password checks are deliberately limited (2 at a time, 32 waiting) so a flood of
+guesses can't hang the server. It clears within seconds. Networks where your
+account has signed in before have their own lane and are rarely affected.
+
+**Sign-in is slow to retry for one account only.**
+Many failed sign-ins from different networks slow that account down, with each
+wait doubling up to 5 minutes. Sign in from a network you have used before, or
+wait. A correct password clears it.
+
+**"Enter your current password to change your email".**
+Since 1.5.2 an email change needs your current password, on the web and in Renzo
+Hub 1.6.16 or later. An older Hub can't change the email. Five wrong passwords
+lock email and password changes for 15 minutes.
+
+**HTTP 415 "compressed request bodies are not accepted".**
+A client sent a JSON body with `Content-Encoding` (gzip and so on). Send it
+uncompressed.
+
+**HTTP 403 "This server has sign-in disabled and only answers its local network".**
+`AUTH_DISABLED` is on and the request came from outside the LAN, through a
+tunnel, or used a host name that isn't local. Use a LAN address or name, or turn
+authentication on.
+
 **Cookies are not marked `Secure` / no HSTS behind an HTTPS proxy.**
 Same cause: `X-Forwarded-Proto` is only believed from a trusted proxy.
 
@@ -135,7 +159,8 @@ same way on purpose, so it cannot be used to discover accounts.
 **A client keeps getting signed out.** Session tokens rotate daily and the new
 token arrives in a `Set-Cookie` header on an ordinary response. A client that
 ignores it keeps working for 24 hours on the old token and is then signed out.
-Store every `Set-Cookie` you receive.
+Store every `Set-Cookie` you receive. Separately, every session ends 180 days
+after sign-in (730 for a TV) however often it is used.
 
 ## Subtitles
 
@@ -154,6 +179,18 @@ positioning and styling are dropped.
 
 ## Other
 
+**The Jellyfin plugin gets 401 or 403.**
+- 401 `invalid or missing Renzo API key`: the key is wrong or was rotated. Copy
+  it again from **Account > API key**.
+- 401 `invalid or expired stream link`: a playback link is older than 6 hours.
+  Start playback again; the plugin asks for a fresh link.
+- 403 `the legacy RENZO_PLUGIN_KEY cannot use this route`: the plugin is using
+  the shared key. Give it your per-user key. See
+  [Installation → Jellyfin](Installation#moving-the-plugin-to-a-per-user-key-renzo-152).
+
+**`legacy RENZO_PLUGIN_KEY in use` in the log.** Something still uses the shared
+key. Move the plugin to a per-user key, then unset `RENZO_PLUGIN_KEY`.
+
 **Jellyfin does not pick up new downloads.** Set both `JELLYFIN_URL` and
 `JELLYFIN_API_KEY`, and make sure the Jellyfin library points at the same files
 (downloads live under `LIBRARY_DIR/u/<userId>/<Folder>/{series,movies}/`).
@@ -165,7 +202,21 @@ The one-click connect needs an external token service
 MyAnimeList or Kitsu field instead.
 
 **No seek-bar preview thumbnails.** Previews are made from a local file. Debrid
-streams have none.
+streams have none. When many previews are being made at once (2 run, 16 wait,
+4 per user), the rest answer 503 and the player shows the static thumbnail.
+
+**"folder limit reached", "list limit reached", "Too many episodes tracked on
+this account" or "invalid episode number".** These are per-user caps: 100
+folders, 50 lists and 20,000 episode records. An episode number must exist for
+the title. Delete folders or lists you no longer need.
+
+**A downloaded episode is missing its extras, or a file downloads instead of
+playing.** Renzo only saves video files from a torrent, and serves anything
+that isn't video, subtitles or artwork as a download, never inline.
+
+**"Downloads are disabled for your account" when saving offline.** Staff turned
+downloads off for this account. It can still stream, but can't save episodes
+offline.
 
 **No episode air dates.** Dates come from MyAnimeList's episode page and
 AniList's airing schedule. Older shows that AniList never tracked live, and

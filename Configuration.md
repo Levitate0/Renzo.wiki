@@ -37,9 +37,9 @@ parse.
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `SESSION_TTL_DAYS` | `30` (min 1) | Lifetime of a browser session. A remembered session that keeps being used is extended every time its token rotates (daily). |
-| `TV_SESSION_TTL_DAYS` | `365` (min 1) | Lifetime of a session created by TV pairing. |
-| `AUTH_DISABLED` | `false` | Skips login completely: every request runs as a built-in owner account named `local`. Only for a fully trusted LAN. Never enable it on anything reachable from the internet. |
+| `SESSION_TTL_DAYS` | `30` (min 1) | Lifetime of a browser session. A remembered session that keeps being used is extended every time its token rotates (daily), but never past twice this value after sign-in, and at least 180 days (180 days with the default). |
+| `TV_SESSION_TTL_DAYS` | `365` (min 1) | Lifetime of a session created by TV pairing. The same cap applies: 730 days after pairing with the default. |
+| `AUTH_DISABLED` | `false` | Skips login completely: every request runs as a built-in owner account named `local`. Only for a fully trusted LAN. Never enable it on anything reachable from the internet. Even so, Renzo then only answers requests from this host or its LAN that use a local host name (`localhost`, a LAN IP, a single-label name, `.local`, `.lan`, `.home.arpa`, `.internal`, or the host of `PUBLIC_URL`). Requests from public addresses, through a Cloudflare tunnel, or naming another host get 403. This blocks DNS rebinding. |
 
 ### Debrid and release search
 
@@ -73,7 +73,7 @@ How a pass works is described on [Architecture](Architecture#auto-downloader).
 |---|---|---|
 | `JELLYFIN_URL` | empty | Base URL of a Jellyfin server. With `JELLYFIN_API_KEY`, Renzo calls Jellyfin's library refresh after every finished download. |
 | `JELLYFIN_API_KEY` | empty | Jellyfin API key for the refresh call. |
-| `RENZO_PLUGIN_KEY` | empty | Legacy shared key for the Renzo Jellyfin plugin. A request presenting it runs as the owner account. New setups should use each user's personal API key instead. |
+| `RENZO_PLUGIN_KEY` | empty | Legacy shared key for the Renzo Jellyfin plugin. A request presenting it runs as the owner account, but only on the plugin's read-only routes, and the server logs a warning when it is used. Leave it unset: use each user's personal API key with plugin 1.0.4 instead. See [Installation → Jellyfin](Installation#optional-jellyfin). |
 | `RENZO_PLUGIN_MANIFEST_URL` | the manifest in this repo on GitHub | Plugin repository URL shown to users under **Account > API key**. |
 
 ### Trackers
@@ -112,10 +112,10 @@ Stored on the user's record in `db.json` and edited from the account menu.
 
 | Where | Setting |
 |---|---|
-| Account > Account | Email address (used for password reset), password change (signs out every other session), avatar (PNG/JPEG/WebP up to 256 KB, or fetched from Gravatar). |
+| Account > Account | Email address (used for password reset; changing it asks for your current password), password change (signs out every other session), avatar (PNG/JPEG/WebP up to 256 KB, or fetched from Gravatar). Changing the email or password cancels any pending reset link. Five wrong current passwords lock both changes for 15 minutes. |
 | Account > Credentials | Real-Debrid token, AllDebrid key, preferred provider when both are set, Jimaku key, AniList / MyAnimeList connection (popup or pasted token), Kitsu token (pasted only). Keys are saved even if the live validation check is inconclusive; a Jimaku key is rejected only on a definite 401. |
 | Account > Defaults | What happens when a title first enters your library: a tracking status to set, auto-download on/off, and a folder. Also "auto-update tracking status" (default on) and preferred caption language (default `en`, or `off`). |
-| Account > API key | Your personal `rk_...` key for the Jellyfin plugin and other external clients, with a rotate button, plus the Renzo URL and plugin repository URL. |
+| Account > API key | Your personal `rk_...` key for the Jellyfin plugin and other external clients, with a rotate button, plus the Renzo URL and plugin repository URL. Treat the key like a password. |
 | Account > Devices | Every signed-in session (browsers and paired TVs) with last-seen time; revoke any of them. |
 | Appearance | Theme preset (Renzo, AMOLED, Midnight, Sakura, Matcha, Ember, Ocean) and optional custom accent / background colours. |
 
@@ -127,8 +127,17 @@ the 18+ content filter, player Autoplay and Skip countdown, and the card size.
 | Role | Can |
 |---|---|
 | `owner` | Everything. Exactly one, created at first-run setup. Manages SMTP, changes roles, runs the auto-downloader on demand. Cannot be deleted, demoted or download-denied. |
-| `manager` | Staff: list users, create plain users and invites, delete or download-deny plain users, see all download jobs and server-wide self-check warnings. |
+| `manager` | Staff: list users, create plain users and invites, delete or download-deny plain users, see all download jobs and server-wide self-check warnings. A manager only sees and revokes the invites they created. |
 | `user` | Their own library, lists, downloads and settings. |
 
 The owner can create managers (directly or by invite); managers can only create
 plain users.
+
+## Per-user limits
+
+To keep one account from growing the database or the server's load without
+bound, each user is capped at 100 folders, 50 lists, 2000 resume points (the
+oldest are dropped) and 20,000 episode records. Episode numbers must be in range
+for the title. Invited users each get their own share of the AniList allowance,
+so one user's searching can't use up everyone's; the owner is exempt. See
+[Security](Security).
