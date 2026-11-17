@@ -31,7 +31,9 @@ browser UI.
 The home page shows three rows: **Trending**, **Recommended** and **New & this
 season**, plus a spotlight banner. Each row can be opened as a full grid. The
 search box in the top bar searches AniList and can be narrowed to series or
-movies.
+movies. Results show one card per series: seasons are grouped by AniList's
+season relations (never by title), under the English name when any season has
+one. On phones search is an icon that opens the field, as in Renzo Shiori.
 
 If AniList is unavailable, the rows are filled from MyAnimeList instead.
 Elsewhere, a rate-limited AniList shows up as "AniList is rate-limiting this
@@ -81,7 +83,11 @@ Download buttons are hidden for accounts whose downloads were denied by staff.
   is selected automatically (Account > Defaults).
 - **Playback speed** menu.
 - **Resume:** your position is saved to the server, so an episode resumes where
-  you left it on any device. The episode list shows partly watched episodes.
+  you left it on any device. The episode list shows partly watched episodes,
+  and the title's Play button becomes **Resume E3 · 12:04**.
+- **Episode counts** come from AniList; when it has no total yet, Renzo shows
+  only what is known (aired or scheduled episodes, none before a premiere)
+  instead of guessing.
 - **Autoplay** (on by default): an 8-second "Up next" countdown at the end of an
   episode. **Skip countdown** starts the next episode immediately. At the end of
   a season, "Up next" can point at the next season or a movie that continues the

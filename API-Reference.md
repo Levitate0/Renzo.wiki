@@ -161,7 +161,7 @@ All Session.
 | GET | `/api/discover/trending` | Browse row (falls back to MyAnimeList data when AniList fails) |
 | GET | `/api/discover/recommended` | Browse row |
 | GET | `/api/discover/new-season` | Browse row |
-| GET | `/api/discover/search?q=&type=` | AniList search. `type` is `series` or `movie` (optional) |
+| GET | `/api/discover/search?q=&type=` | AniList search, one card per series (seasons grouped by relation; `type=movie` lists films individually). `type` is `series` or `movie` (optional) |
 | GET | `/api/titles/resolve?mal=<malId>` | Map a MyAnimeList id to `{ id }` (AniList), for MAL-sourced cards |
 
 Cards are `{ id, type, title, year, poster, genres, content }`, where `content`
@@ -192,7 +192,7 @@ All Session.
 
 | Method | Path | Purpose |
 |---|---|---|
-| GET | `/api/titles/:id` | Full detail: metadata, `episodeList` (`number`, `status`, `hasFile`, `progress`, `aired`, `thumbnail`, `epTitle`, `airDate`), `seasons`, `seasonNum`, `seasonPart`, `seasonKind`, `seasonFormat`, `nextUp`, `duration`, `watchedThrough`, `lists`, `inLibrary`, `folder`, `folders`, `provider`, `autoDownload`, `seriesKey` |
+| GET | `/api/titles/:id` | Full detail: metadata, `episodeList` (`number`, `status`, `hasFile`, `progress`, `aired`, `thumbnail`, `epTitle`, `airDate`), `seasons`, `seasonNum`, `seasonPart`, `seasonKind`, `seasonFormat`, `nextUp`, `duration`, `watchedThrough`, `lists`, `inLibrary`, `folder`, `folders`, `provider`, `autoDownload`, `seriesKey`, `resumePoint` (`{ episode, positionMs, durationMs, updatedAt }`, your most recent saved position, if any) |
 | GET | `/api/titles/:id/providers` | Release groups found for the title: `[{ group, count, maxSeeders, resolutions }]` |
 | POST | `/api/titles/:id/provider` | Body `{ group }`. Pin a release group for this title; empty for automatic |
 | GET | `/api/titles/:id/tracking` | `{ anilist?, mal?, kitsu? }`, each `{ status, progress, score, total }` or `null` on failure; absent when not connected |
