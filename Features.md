@@ -137,7 +137,9 @@ downloads denied, scheduler off, titles stalled). The owner also gets a
 On phones and desktops (not TV), episodes can be saved for offline viewing in
 the browser itself, using a service worker and the browser's Cache Storage.
 Saved episodes, with their subtitles, play without a network connection. Watch
-marks made offline are sent when the connection returns, and Renzo asks
+marks made offline are sent when the connection returns, and only ever move
+your progress forward, so a device that was offline can't undo episodes
+watched elsewhere in the meantime (1.5.5+). Renzo asks
 before clearing offline copies after you reconnect. This is separate from server
 downloads: an episode can only be saved offline once a copy of it exists on the
 server (your own download, or a household member's). Accounts whose downloads
