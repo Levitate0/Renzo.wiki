@@ -13,7 +13,6 @@ auto-downloader, self-check) in the same process.
 | [`src/db.ts`](https://github.com/Levitate0/Renzo/blob/main/src/db.ts) | The JSON store (`db.json`) |
 | [`src/routes/api.ts`](https://github.com/Levitate0/Renzo/blob/main/src/routes/api.ts) | Catalogue, library, playback, downloads, progress, tracking |
 | [`src/routes/auth.ts`](https://github.com/Levitate0/Renzo/blob/main/src/routes/auth.ts) | Setup, login, sessions, TV pairing, invites, password reset, account, users, SMTP |
-| [`src/routes/jellyfin.ts`](https://github.com/Levitate0/Renzo/blob/main/src/routes/jellyfin.ts) | API for the Renzo Jellyfin plugin |
 | `src/services/anilist.ts` | AniList GraphQL client: search, browse rows, details, season chains, rate limiting |
 | `src/services/mal.ts` | Jikan (MyAnimeList) fallback for browse rows; MAL episode air dates |
 | `src/services/torrents.ts` | Release search (AnimeTosho + Nyaa), name parsing, ranking |
@@ -25,10 +24,9 @@ auto-downloader, self-check) in the same process.
 | `src/services/airdates.ts` | Per-episode air dates |
 | `src/services/tracker.ts` | AniList / MyAnimeList / Kitsu import, scrobble and tracking |
 | `src/services/autodl.ts`, `selfcheck.ts` | Scheduled auto-downloader and its health checks |
-| `src/services/auth.ts`, `tvpairing.ts`, `netip.ts`, `apikeys.ts` | Passwords, sessions, rate limits, TV pairing, client-address resolution, API keys |
+| `src/services/auth.ts`, `tvpairing.ts`, `netip.ts` | Passwords, sessions, rate limits, TV pairing, client-address resolution |
 | `src/services/jellyfin.ts`, `mailer.ts`, `watch.ts` | Jellyfin rescan, SMTP mail, per-series watch links |
 | [`frontend/`](https://github.com/Levitate0/Renzo/tree/main/frontend) | The web UI: Next.js (App Router) built as a static export into `frontend/out` |
-| `public/` | The legacy plain-JS UI, kept only as a fallback (`LEGACY_UI=1`) |
 
 ### Web UI serving
 
@@ -67,7 +65,7 @@ All persistent state is one file, `DATA_DIR/db.json`:
 | Key | Holds |
 |---|---|
 | `titles` | Shared AniList metadata for every title anyone has opened: names, type, format, episode count, airing status, next airing episode, art, MAL id, cached Kitsu id, series key, air dates |
-| `users` | Accounts. Each record also carries that user's private state: library membership, lists, folders, per-episode download state (`eps`), watch progress, resume positions, history, debrid and tracker credentials, preferences, API key |
+| `users` | Accounts. Each record also carries that user's private state: library membership, lists, folders, per-episode download state (`eps`), watch progress, resume positions, history, debrid and tracker credentials, preferences |
 | `sessions` | Login sessions (token, previous token during rotation, expiry, device name, TV flag) |
 | `invites` | Pending invite links |
 | `jobs` | Download job rows |
@@ -465,11 +463,6 @@ a 6-second budget.
 - **Isolation:** each user's files are served only from their own library root;
   household sharing serves only exact recorded paths; jobs, lists, progress and
   credentials are per user.
-- **API keys** (`rk_...`) authenticate only the Jellyfin plugin API, as the
-  key's owner. The key is read from the `X-Renzo-Key` header first, and the
-  server never puts it into a URL. Playback uses a link from
-  `/jellyfin/api/streamurl`, signed and bound to one episode for 6 hours. The
-  legacy `RENZO_PLUGIN_KEY` only reaches the plugin's read-only routes.
 - **Per-user limits:** 100 folders, 50 lists, 2000 resume points and 20,000
   episode records; episode numbers must be in range. Invited users each have
   their own AniList allowance, and share a guest allowance on top, so they

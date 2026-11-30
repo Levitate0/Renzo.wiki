@@ -150,37 +150,15 @@ address, so getting this wrong either lumps every visitor into one address
 
 ## Optional: Jellyfin
 
-Renzo can work with Jellyfin in two independent ways:
+Set `JELLYFIN_URL` and `JELLYFIN_API_KEY` and Renzo asks Jellyfin to refresh
+its libraries after each finished download. Point a Jellyfin library at the
+relevant part of `/library` (layout described on
+[Architecture](Architecture#on-disk-layout)). Downloads are written with
+`poster.jpg` / `banner.jpg` artwork and `.vtt` subtitle sidecars.
 
-- **Library rescan.** Set `JELLYFIN_URL` and `JELLYFIN_API_KEY` and Renzo asks
-  Jellyfin to refresh its libraries after each finished download. Point a
-  Jellyfin library at the relevant part of `/library` (layout described on
-  [Architecture](Architecture#on-disk-layout)). Downloads are written with
-  `poster.jpg` / `banner.jpg` artwork and `.vtt` subtitle sidecars.
-- **Renzo Jellyfin plugin.** A Jellyfin channel plugin can browse and stream the
-  Renzo catalogue through a user's own Renzo account. Each user finds their
-  personal API key and the plugin repository URL under **Account > API key**.
-  The plugin talks to the `/jellyfin/api/*` routes described on
-  [API Reference](API-Reference#jellyfin-plugin-api).
-
-### Moving the plugin to a per-user key (Renzo 1.5.2)
-
-Older plugins put the key into stream URLs, which Jellyfin stores in its
-database. Plugin 1.0.4 sends the key in the `X-Renzo-Key` header and plays
-through short-lived signed links instead. To switch:
-
-1. Update the plugin to **1.0.4** from Jellyfin's plugin catalogue, using the
-   repository URL shown under **Account > API key**.
-2. In the plugin settings, enter your per-user `rk_...` key from **Account >
-   API key**, not the shared `RENZO_PLUGIN_KEY`.
-3. Remove `RENZO_PLUGIN_KEY` from the container's environment and recreate it.
-   While it is set, it only works on the plugin's read-only routes, and the log
-   warns `legacy RENZO_PLUGIN_KEY in use`.
-4. **Rotate** your per-user key under **Account > API key**, then enter the new
-   key in the plugin. Any key that was ever in a URL may be stored in
-   Jellyfin's database or in logs.
-
-Plugin 1.0.3 keeps working with `?key=` until you update it.
+The Renzo Jellyfin plugin was removed in Renzo 1.5.10, along with personal API
+keys. If you used it, uninstall it from Jellyfin and remove `RENZO_PLUGIN_KEY`
+from the container environment.
 
 ## Upgrading
 

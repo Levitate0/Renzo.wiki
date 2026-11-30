@@ -68,9 +68,6 @@ Details:
 - **Upgrade-breaking changes** (for example switching the image to a non-root
   user, which needs `/data` and `/library` re-owned) belong in a release whose
   notes say so plainly.
-- **Jellyfin plugin** releases use their own tags (`jellyfin-v<version>`), which
-  do not match `v*.*.*` and so do not trigger an image build. The plugin
-  repository manifest lives at `public/jellyfin/manifest.json`.
 - **A push that fails with 403** usually means the repository's Actions are not
   allowed to write packages: check Settings > Actions > General > Workflow
   permissions. The error reads like a credential problem but is a permission

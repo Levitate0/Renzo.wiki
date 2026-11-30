@@ -7,14 +7,14 @@ src/                  server (TypeScript, Express), compiled to dist/
   server.ts           entry point
   config.ts           environment variables
   db.ts, types.ts     JSON store and its data model
-  routes/             api.ts, auth.ts, jellyfin.ts
+  routes/             api.ts, auth.ts
   services/           everything else (see Architecture)
 frontend/             web UI: Next.js App Router, static export to frontend/out
   src/app/            pages (/, /library, /title, /watch, /account, ...)
   src/components/     UI components
   src/lib/            API client, offline storage, helpers
   public/             static assets, service worker (sw.js), tvnav.js
-public/               legacy plain-JS UI (fallback only) and the Jellyfin plugin manifest
+public/               brand artwork
 Dockerfile            three-stage image build
 docker-compose.yml            build-from-source compose file
 docker-compose.published.yml  compose file for the published image
@@ -53,9 +53,9 @@ npm start                 # node dist/server.js
 Open `http://localhost:8787`. Data goes to `./data` and downloads to
 `./library` unless `DATA_DIR` / `LIBRARY_DIR` say otherwise.
 
-Run the server **from the repository root**: it looks for `frontend/out` and
-`public/` relative to the working directory. If `frontend/out/index.html` is
-missing it serves the legacy UI from `public/` instead.
+Run the server **from the repository root**: it looks for `frontend/out`
+relative to the working directory. If `frontend/out/index.html` is missing it
+serves the API only.
 
 ### Scripts
 

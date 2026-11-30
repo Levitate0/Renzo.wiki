@@ -158,11 +158,6 @@ Open the account menu (your avatar, top right):
 - **Defaults** - tracking status, auto-download and folder applied when a title
   first enters your library; auto-update tracking status; preferred caption
   language.
-- **API key** - personal key and plugin repository URL for the Renzo Jellyfin
-  plugin. Use plugin 1.0.4 or later, which sends the key in a header and never
-  puts it in a URL. Resetting a forgotten password replaces the key (1.5.9+); a
-  normal password change leaves it, so regenerate it yourself if it may have
-  leaked.
 - **Devices** - every signed-in browser and paired TV, with revoke.
 - **Appearance** - theme preset and custom colours.
 - **Users** (owner and managers) - add users, create and revoke invite links,

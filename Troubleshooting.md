@@ -179,18 +179,6 @@ positioning and styling are dropped.
 
 ## Other
 
-**The Jellyfin plugin gets 401 or 403.**
-- 401 `invalid or missing Renzo API key`: the key is wrong or was rotated. Copy
-  it again from **Account > API key**.
-- 401 `invalid or expired stream link`: a playback link is older than 6 hours.
-  Start playback again; the plugin asks for a fresh link.
-- 403 `the legacy RENZO_PLUGIN_KEY cannot use this route`: the plugin is using
-  the shared key. Give it your per-user key. See
-  [Installation → Jellyfin](Installation#moving-the-plugin-to-a-per-user-key-renzo-152).
-
-**`legacy RENZO_PLUGIN_KEY in use` in the log.** Something still uses the shared
-key. Move the plugin to a per-user key, then unset `RENZO_PLUGIN_KEY`.
-
 **Jellyfin does not pick up new downloads.** Set both `JELLYFIN_URL` and
 `JELLYFIN_API_KEY`, and make sure the Jellyfin library points at the same files
 (downloads live under `LIBRARY_DIR/u/<userId>/<Folder>/{series,movies}/`).

@@ -53,20 +53,6 @@ The exact numbers are in [API Reference → Sign-in limits](API-Reference#sign-i
   a TV). **Account > Devices** lists every session; revoke any you don't
   recognise.
 
-## The Jellyfin plugin and API keys
-
-- Your `rk_...` API key acts as you. Treat it like a password, and rotate it
-  under **Account > API key** if it may have leaked.
-- The plugin sends the key in the `X-Renzo-Key` header. `?key=` still works for
-  plugin 1.0.3.
-- The server never puts the key into a URL it hands out. Playback uses a signed
-  link for one episode from `/jellyfin/api/streamurl` (plugin 1.0.4).
-- The legacy shared `RENZO_PLUGIN_KEY` only works on the plugin's read-only
-  routes, and the log warns when it is used. Remove it.
-
-To move an existing install over, see
-[Installation → Moving the plugin to a per-user key](Installation#moving-the-plugin-to-a-per-user-key-renzo-152).
-
 ## Files and sharing
 
 - Household shared copies are served by title and episode. No account ids or

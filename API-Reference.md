@@ -125,8 +125,6 @@ Most of these return the updated public user object (`id`, `username`, `role`,
 | POST | `/api/account/avatar/gravatar` | Body `{ email }`. Returns the Gravatar image as base64 without saving it |
 | POST | `/api/account/theme` | Body `{ preset, accent?, bg? }` (colours as `#rrggbb`) |
 | POST | `/api/account/email` | Body `{ email, currentPassword }` (empty `email` clears it). The current password is required for any change: 403 when it is missing or wrong, 429 after 5 wrong tries (15 minutes). Cancels any pending reset link |
-| GET | `/api/account/apikey` | `{ apiKey, renzoUrl, manifestUrl }`. Creates the key if missing |
-| POST | `/api/account/apikey/rotate` | New key; the old one stops working |
 | POST | `/api/account/add-defaults` | Body `{ track?, autoDownload?, folder?, autoStatus?, ccLang? }`. `track` is a tracking status, `ccLang` a 2-3 letter code or `off` |
 | POST | `/api/account/realdebrid` | Body `{ token }` (empty removes it). Saved first, then checked; response adds `premium` |
 | POST | `/api/account/alldebrid` | Body `{ key }` (empty removes it). Response adds `premium` |
@@ -249,30 +247,3 @@ video, a subtitle or artwork is sent as `application/octet-stream` with
 `Content-Disposition: attachment`.
 | GET | `/dl/captions/:id.vtt` | Session or dtoken | Same as `/api/captions/:id.vtt`, for cookie-less native downloaders |
 
-## Jellyfin plugin API
-
-Used by the Renzo Jellyfin channel plugin. Every `/jellyfin/api/*` route needs a
-personal API key in the **`X-Renzo-Key` header**, and runs as the key's owner, on
-their debrid account and their library. `?key=` still works for plugin 1.0.3 and
-older, but a key in a URL ends up in Jellyfin's database and in logs, so plugin
-1.0.4 sends the header only. 401 without a valid key.
-
-The server never puts a key into a URL it hands out. Plugin 1.0.4 asks
-`/jellyfin/api/streamurl` for a signed link at playback time.
-
-| Method | Path | Purpose |
-|---|---|---|
-| GET | `/jellyfin/api/groups` | `{ folders, lists }` (non-empty lists only) |
-| GET | `/jellyfin/api/library?folder=&list=` | Library items (whole library when neither is given) |
-| GET | `/jellyfin/api/catalog?cat=&q=` | `cat` is `trending` (default), `season` or `recommended`; `q` searches instead |
-| GET | `/jellyfin/api/episodes?id=` | Aired episodes with titles and thumbnails |
-| GET | `/jellyfin/api/streamurl?id=&ep=` | `{ path }`: a playback path `/jellyfin/play/<id>/<ep>?st=<token>`. The token is signed, bound to that one episode, and expires after 6 hours |
-| GET | `/jellyfin/play/:id/:ep?st=` | No key: the `st` token is the credential. Streams a local copy (yours or a household member's) with range support, or redirects (302) to a debrid link. 401 for a missing, wrong or expired token |
-| GET | `/jellyfin/api/stream?id=&ep=` | Same playback, authenticated by the key. Used by plugin 1.0.3 and older. 402 without debrid |
-| GET | `/jellyfin/api/file?p=` | Ranged streaming of a file from your library. Nothing links here any more; kept for older redirects |
-
-**Legacy `RENZO_PLUGIN_KEY`.** It still maps to the owner, but only for `GET` on
-`groups`, `library`, `catalog`, `episodes`, `stream`, `streamurl` and `file`.
-Anything else answers 403. The server logs a warning the first time it is used.
-Switch the plugin to a per-user key and unset it (see
-[Installation → Jellyfin](Installation#optional-jellyfin)).
