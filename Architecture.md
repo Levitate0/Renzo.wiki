@@ -72,10 +72,13 @@ All persistent state is one file, `DATA_DIR/db.json`:
 | `settings` | SMTP settings, the secret used to sign download tokens, this install's tracker-OAuth instance key |
 | `watch` | Per-series watch-link ids |
 
-Writes are atomic (write `db.json.tmp`, then rename) and serialized; concurrent
-saves are coalesced into one write. If `db.json` exists but cannot be parsed the
-server refuses to start rather than overwriting it. A missing file means a fresh
-install.
+Writes are atomic (write `db.json.tmp`, flush it to disk, then rename) and
+serialized; concurrent saves are coalesced into one write. Each write first
+copies the current file to `db.json.bak`. If `db.json` is missing or cannot be
+parsed, startup loads `db.json.bak` instead (a damaged file is kept as
+`db.json.corrupt-<time>`). With no usable backup, a file that exists but cannot
+be read makes the server refuse to start rather than overwrite it. Only a
+missing file and a missing backup mean a fresh install.
 
 `db.json` contains debrid keys, tracker tokens and SMTP credentials in plain
 form. Protect the `/data` volume and its backups accordingly.

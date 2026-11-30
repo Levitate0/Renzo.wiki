@@ -14,8 +14,9 @@ shows the auto-downloader's self-check warnings.
 ## The server will not start
 
 **`db.json exists but could not be read; refusing to start rather than overwrite it`**
-The database file is corrupt or truncated. Restore `DATA_DIR/db.json` from a
-backup. Do not just delete it: with no accounts, the first person to open the
+The database file is corrupt or truncated and `db.json.bak` (the copy kept
+from the previous write, 1.5.11+) is missing or damaged too. Restore
+`DATA_DIR/db.json` from a backup. Do not just delete it: with no accounts, the first person to open the
 web UI gets to create the owner account.
 
 **`fatal: TRUST_PROXY: unrecognised value ...`**
