@@ -58,6 +58,9 @@ From here you can:
 - **Mark watched / Mark unwatched** per episode, and **Mark season watched**.
 - **Download** an episode, **Download now** (jump the queue), or download the
   whole season (every aired episode you do not have yet).
+- **Delete download** - deletes your downloaded copy of an episode and its
+  subtitles from the server (1.5.12+). You can still stream it or download it
+  again.
 - **Auto** - auto-download this series. Turning it on also queues the full aired
   back catalogue of every season.
 - **Library folder** - which of your folders the series lives in. Changing it
@@ -108,7 +111,8 @@ with a season count and the next episode to watch. Filter by:
 - **Lists** - Watchlist, Favourites, and any custom list.
 
 Removing a title removes the whole series from your library and from your
-lists and auto-download set. Downloaded files are not deleted.
+lists and auto-download set. Downloaded files are not deleted; use **Delete
+download** on an episode for that.
 
 ## Updates
 
@@ -162,7 +166,7 @@ Open the account menu (your avatar, top right):
 - **Appearance** - theme preset and custom colours.
 - **Users** (owner and managers) - add users, create and revoke invite links,
   change roles (owner only), deny or allow a user's downloads (they can still
-  stream, but can't save episodes offline), delete users. Managers only see and
+  stream, but can't save episodes offline), delete users (with their downloaded videos, 1.5.12+). Managers only see and
   revoke the invites they made.
 - **Settings** (owner) - SMTP for invite and password-reset emails, with a test
   send.
@@ -184,7 +188,9 @@ With a tracker connected:
 
 - **Import** brings in your AniList Watching / Rewatching / Planning entries
   (Planning goes on your watchlist) and your MyAnimeList Watching list.
-- Watching an episode updates progress on AniList and MyAnimeList.
+- Watching an episode updates progress on AniList and MyAnimeList. An entry
+  already Completed is left alone, and a Rewatching entry keeps that status
+  (1.5.12+).
 - Finishing a finished series sets it to Completed (can be turned off).
 - With the auto-downloader enabled on the server, your AniList Watching list is
   auto-downloaded to your own debrid account.
