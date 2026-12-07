@@ -37,7 +37,10 @@ one. On phones search is an icon that opens the field, as in Renzo Shiori.
 
 If AniList is unavailable, the rows are filled from MyAnimeList instead.
 Elsewhere, a rate-limited AniList shows up as "AniList is rate-limiting this
-server - try again in about N s" rather than as a server error.
+server - try again in about N s" rather than as a server error. AniList allows
+30 requests a minute for the whole server; Renzo stays under that on its own and
+keeps a few of them for searches, so typing is not starved by background work
+(1.5.13+).
 
 ### 18+ filter
 
@@ -97,6 +100,9 @@ Download buttons are hidden for accounts whose downloads were denied by staff.
   story.
 - Finishing an episode marks it watched, updates your trackers and adds it to
   History.
+- **Touch** (phones, tablets): double tap the left half of the video to go back
+  10 s, the right half to skip ahead 10 s (1.5.13+). **‹ Back** at the top left
+  leaves the player.
 - Keyboard: `Space` or `k` play/pause, `f` fullscreen, `Left` / `Right` seek
   5 seconds. On-screen buttons skip 10 seconds.
 
