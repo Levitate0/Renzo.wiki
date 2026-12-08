@@ -38,9 +38,16 @@ one. On phones search is an icon that opens the field, as in Renzo Shiori.
 If AniList is unavailable, the rows are filled from MyAnimeList instead.
 Elsewhere, a rate-limited AniList shows up as "AniList is rate-limiting this
 server - try again in about N s" rather than as a server error. AniList allows
-30 requests a minute for the whole server; Renzo stays under that on its own and
-keeps a few of them for searches, so typing is not starved by background work
-(1.5.13+).
+30 requests a minute per IP address. Since 1.5.15 search runs from your own
+device (browser, or Renzo Hub 1.6.34+): it asks AniList directly on your
+device's own quota, and the server only groups the results into series. If
+AniList can't be reached from the device, the server searches instead. The
+server spreads its own AniList requests out (at most one every 0.4 s), keeps
+some for pages you're waiting on, and keeps season chains, title details and
+episode thumbnails for 12 hours. After that the saved copy is shown at once
+and refreshed in the background. These lookups are also saved in
+`anilist-cache.json` in the data folder (entries older than a week dropped), so
+a restart does not re-fetch them.
 
 ### 18+ filter
 
