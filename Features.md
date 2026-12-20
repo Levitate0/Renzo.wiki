@@ -186,6 +186,12 @@ Open the account menu (your avatar, top right):
 
 Per-setting details are on [Configuration](Configuration#per-user-settings).
 
+## Guided tour
+
+Each account gets a guided tour on first sign-in. It opens Discover, Library, a title's page, Updates, History, Downloads, Account, Appearance, Users (owners and managers) and Settings (owner) and spotlights each page's buttons with a short explanation.
+
+While it runs, every page shows **placeholder data** (example shows, episodes, posters, downloads and users). Your real library is hidden and nothing you click is saved. Whether an account has seen it is stored on the server (`tourVersion`, `POST /api/account/tour`), so it follows the account across devices. Replay it from the account menu with **Take a tour**.
+
 ## Pairing a TV
 
 A TV app (Renzo Hub on Android TV) shows a code and an address ending in

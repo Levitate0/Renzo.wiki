@@ -122,6 +122,7 @@ Most of these return the updated public user object (`id`, `username`, `role`,
 | GET | `/api/account/sessions` | Your devices: `[{ id, deviceName, tv, createdAt, expiresAt, lastSeenAt, current }]`. `id` is an opaque handle, not the token |
 | DELETE | `/api/account/sessions/:id` | Revoke one device. Revoking the current one also clears the cookie |
 | POST | `/api/account/avatar` | Body `{ avatarBase64, contentType }` (PNG, JPEG or WebP, up to 256 KB). Empty `avatarBase64` removes it |
+| POST | `/api/account/tour` | Body `{ version }` (integer 0–1000). Records the guided-tour version this account has seen; returns the updated user (`tourVersion`) |
 | POST | `/api/account/avatar/gravatar` | Body `{ email }`. Returns the Gravatar image as base64 without saving it |
 | POST | `/api/account/theme` | Body `{ preset, accent?, bg? }` (colours as `#rrggbb`) |
 | POST | `/api/account/email` | Body `{ email, currentPassword }` (empty `email` clears it). The current password is required for any change: 403 when it is missing or wrong, 429 after 5 wrong tries (15 minutes). Cancels any pending reset link |
