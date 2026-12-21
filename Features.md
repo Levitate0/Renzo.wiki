@@ -35,6 +35,12 @@ movies. Results show one card per series: seasons are grouped by AniList's
 season relations (never by title), under the English name when any season has
 one. On phones search is an icon that opens the field, as in Renzo Shiori.
 
+None of this needs an AniList or MyAnimeList account. While neither is linked,
+Discover shows a note (web and Hub, since 1.5.22 / Hub 1.6.48) saying what an
+account adds: list import, progress sync and auto-download of your Watching list.
+**Link an account** opens Account → Required credentials; the × hides the note for
+that account on that device.
+
 If AniList is unavailable, the rows are filled from MyAnimeList instead.
 Elsewhere, a rate-limited AniList shows up as "AniList is rate-limiting this
 server - try again in about N s" rather than as a server error. AniList allows

@@ -64,7 +64,7 @@ The CSRF guard rejects any `/api` request whose `Sec-Fetch-Site` header is
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
 | GET | `/version` | Public | `{ "build": "<id>" }`. The id changes on every server start. Sent with `Cache-Control: no-store` and `Access-Control-Allow-Origin: *`. Used by the container health check |
-| GET | `/api/health` | Session | Status for the current user: `realdebrid` and `alldebrid` (`not-connected`, `connected`, `premium` or `not-premium`), active `debrid` provider, `jellyfin` (`true`, `false` or `not-configured`), `trackers` `{anilist, mal, kitsu}` booleans, `authsite` `{enabled, url}` |
+| GET | `/api/health` | Session | Status for the current user: `realdebrid` and `alldebrid` (`not-connected`, `connected`, `premium` or `not-premium`), active `debrid` provider, `jellyfin` (`true`, `false` or `not-configured`), `trackers` `{anilist, mal, kitsu}` booleans |
 
 ## Auth (`/api/auth`)
 
@@ -132,8 +132,8 @@ Most of these return the updated public user object (`id`, `username`, `role`,
 | POST | `/api/account/debrid` | Body `{ provider }`: `realdebrid`, `alldebrid`, or anything else for automatic |
 | POST | `/api/account/jimaku` | Body `{ key }`. 400 if Jimaku rejects it as invalid |
 | POST | `/api/account/trackers` | Body with any of `{ anilistToken, malToken, kitsuToken }` (empty removes) |
-| POST | `/api/account/oauth/:provider/start` | `provider` is `anilist` or `mal`. Starts a connect flow through the external token service; returns `{ authUrl, state }`. 502 if the service fails |
-| POST | `/api/account/oauth/:provider/poll` | Body `{ state }`. `{ pending: true }` until the user finishes, then `{ connected: true, user }` |
+| POST | `/api/account/oauth/:provider/start` | `provider` is `anilist` or `mal`. Starts a connect flow; returns `{ authUrl, state }`. The provider returns through the relay page to `GET /api/auth/oauth/return` (public; accepts only a one-time state this server issued) |
+| POST | `/api/account/oauth/:provider/poll` | Body `{ state }`. `{ pending: true }` until the user finishes, then `{ connected: true, user }`; 502 with `{ error }` if the sign-in was cancelled or failed |
 
 ## Users, invites, SMTP
 

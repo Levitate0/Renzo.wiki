@@ -185,10 +185,10 @@ positioning and styling are dropped.
 (downloads live under `LIBRARY_DIR/u/<userId>/<Folder>/{series,movies}/`).
 `GET /api/health` shows `"jellyfin": false` when Jellyfin does not answer.
 
-**"Auth site not configured" when connecting AniList or MyAnimeList.**
-The one-click connect needs an external token service
-(`AUTHSITE_SERVICE_KEY`). Without one, paste an access token into the AniList,
-MyAnimeList or Kitsu field instead.
+**Connecting AniList or MyAnimeList says the link expired.**
+A sign-in has to be finished within 30 minutes, once, and the server must not
+restart in between. Press Connect again. If the return page never loads, check
+that the server is reachable at its `PUBLIC_URL` from the browser you signed in with.
 
 **No seek-bar preview thumbnails.** Previews are made from a local file. Debrid
 streams have none. When many previews are being made at once (2 run, 16 wait,

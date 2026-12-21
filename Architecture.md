@@ -69,7 +69,7 @@ All persistent state is one file, `DATA_DIR/db.json`:
 | `sessions` | Login sessions (token, previous token during rotation, expiry, device name, TV flag) |
 | `invites` | Pending invite links |
 | `jobs` | Download job rows |
-| `settings` | SMTP settings, the secret used to sign download tokens, this install's tracker-OAuth instance key |
+| `settings` | SMTP settings, the secret used to sign download tokens |
 | `watch` | Per-series watch-link ids |
 
 Writes are atomic (write `db.json.tmp`, flush it to disk, then rename) and

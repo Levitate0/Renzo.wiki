@@ -86,17 +86,19 @@ server-wide fallbacks:
 | `ANILIST_TOKEN` | empty | AniList access token for the **instance owner** (the earliest account with the owner role), used when the owner hasn't connected their own. Other users never use it. It is also copied onto the owner account at creation. |
 | `MAL_TOKEN` | empty | Same, for MyAnimeList. |
 | `KITSU_TOKEN` | empty | Same, for Kitsu (not copied onto the owner). |
-| `AUTHSITE_URL` | maintainer-specific | Base URL of an external tracker token service used server-to-server. |
-| `AUTHSITE_PUBLIC_URL` | maintainer-specific | The same service's public base URL, used by the browser for the "Connect" popup. |
-| `AUTHSITE_SERVICE_KEY` | empty | Key for that service. **Empty disables the integration**: the "Connect AniList / MyAnimeList" buttons are hidden behind an "Auth site not configured" message and users paste tokens instead. |
 
 Token resolution for each tracker, highest priority first: the user's own
-token; then, **for the instance owner only**, the matching environment variable
-and then the external token service (when `AUTHSITE_SERVICE_KEY` is set). Those
-two are one tracker account each, so other users don't scrobble until they
-connect their own tracker. The `AUTHSITE_*` defaults point at
-the maintainer's own deployment. If you do not run a compatible token service,
-leave `AUTHSITE_SERVICE_KEY` empty.
+token; then, **for the instance owner only**, the matching environment variable.
+That is one tracker account, so other users don't scrobble until they connect
+their own.
+
+**Connect AniList / MyAnimeList** needs no setup (since 1.5.22). Your server signs
+in with public clients that have no secret, as Suwayomi and Mihon do; the browser
+returns through `https://renzo-ecosystem.levitatemedia.top/oauth/`, which runs
+only in the browser and forwards to this server's `GET /api/auth/oauth/return`.
+The return address is `PUBLIC_URL` when that is set, otherwise the address the
+request came in on. AniList tokens last a year; MyAnimeList ones refresh by
+themselves. Kitsu has no redirect sign-in, so a Kitsu token is pasted instead.
 
 ## Server settings in the web UI
 
